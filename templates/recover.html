@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block c %}
+<h1>Screen Mirror</h1><p class="sub">{{ title }}</p>
+<p class="intro">가입할 때 쓴 이메일을 입력하면 인증코드를 보내드립니다.</p>
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<input name="email" type="email" placeholder="이메일 주소" required maxlength="254" autofocus>
+<button>인증코드 받기</button></form><a href="/login">로그인으로</a>
+{% endblock %}
