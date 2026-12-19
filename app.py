@@ -150,7 +150,7 @@ def start_auth(purpose):
     try:
         send_mail(email, code)
     except Exception as e:
-        app.logger.error("mail send failed: %s", e)
+        app.logger.error("mail send failed to %s: %s", email, e)
         flash("인증 메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요."); return None
     _sent[email] = now
     EmailCode.query.filter_by(email=email, used=False).update({"used": True})
