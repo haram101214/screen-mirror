@@ -1,9 +1,11 @@
 {% extends "base.html" %}{% block c %}
 <h1>Screen Mirror</h1><p class="sub">{{ "회원가입" if mode == "register" else "로그인" }}</p>
+{% if mode == "register" %}<p class="intro">이메일로 6자리 인증코드를 보내 본인 이메일인지 확인합니다.</p>{% endif %}
 <form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
-<input name="username" placeholder="아이디" required minlength="3" maxlength="30" autocomplete="username" autofocus>
+<input name="username" placeholder="{{ '아이디' if mode == 'register' else '아이디 또는 이메일' }}" required minlength="3" maxlength="254" autocomplete="username" autofocus>
+{% if mode == "register" %}<input name="email" type="email" placeholder="이메일 주소" required maxlength="254" autocomplete="email">{% endif %}
 <input name="password" type="password" placeholder="비밀번호 (8자 이상)" required minlength="8" maxlength="128" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}">
 {% if mode == "register" %}<input name="password2" type="password" placeholder="비밀번호 확인" required minlength="8" maxlength="128" autocomplete="new-password">{% endif %}
-<button>{{ "가입하기" if mode == "register" else "로그인" }}</button></form>
+<button>{{ "인증코드 받기" if mode == "register" else "로그인" }}</button></form>
 {% if mode == "register" %}<a href="/login">이미 계정이 있어요 · 로그인</a>{% else %}<a href="/register">처음이에요 · 회원가입</a><br><a href="/forgot">비밀번호를 잊었어요</a>{% endif %}
 {% endblock %}
