@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block c %}
+<h1>Screen Mirror</h1><p class="sub">{{ user }}님 · 코드는 한 번 쓰면 다시 쓸 수 없고 5분 뒤 만료됩니다.</p>
+<div class="tabs"><button id="tabHost" class="on">내 화면 공유 (PC)</button><button id="tabGuest">화면 보기 (폰)</button></div>
+<section id="host">
+  <p>공유할 PC에서 시작하세요. 화면이 나오면 아래 코드를 보는 기기에 입력합니다.</p>
+  <button id="startHost" class="primary">화면 공유 시작</button>
+  <div class="ctl"><small>조작을 허용하려면 PC에서 <code>agent/agent.py</code>를 실행하고 나온 토큰을 입력하세요.</small>
+    <input id="tokenIn" placeholder="에이전트 토큰 (선택)" autocomplete="off">
+    <button id="agentBtn">에이전트 연결</button>
+    <label class="chk"><input type="checkbox" id="allowCtl" disabled> 원격 조작 허용</label><small id="agentState"></small></div>
+  <div id="codeBox" class="codebox" hidden><span>인증 코드</span><b id="codeText">----</b><small id="hostState">연결 대기 중…</small></div>
+</section>
+<section id="guest" hidden>
+  <p>상대 기기에 표시된 8자리 코드를 입력하세요.</p>
+  <input id="codeIn" class="codein" maxlength="9" placeholder="XXXX-XXXX" autocapitalize="characters" autocomplete="off">
+  <button id="joinBtn" class="primary">연결</button><small id="guestState"></small>
+</section>
+<div id="viewWrap" hidden><video id="view" autoplay playsinline muted></video>
+<div class="kb"><input id="txt" placeholder="입력할 글자"><button id="sendTxt">전송</button>
+<div class="keys"><button data-k="Enter">Enter</button><button data-k="Backspace">⌫</button><button data-k="Escape">Esc</button><button data-k="Tab">Tab</button><button data-k="Win">Win</button></div>
+<small>한 번 탭=클릭 · 길게 누름=우클릭 · 두 손가락 위아래=스크롤 · 두 번 탭=더블클릭</small></div></div>
+<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="ghost">로그아웃</button></form>
+{% endblock %}

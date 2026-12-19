@@ -1,0 +1,7 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf" content="{{ csrf_token() }}"><title>Screen Mirror</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><main>
+{% with m = get_flashed_messages() %}{% for x in m %}<p class="msg">{{ x }}</p>{% endfor %}{% endwith %}
+{% block c %}{% endblock %}
+</main><script src="{{ url_for('static', filename='app.js') }}"></script><script src="{{ url_for('static', filename='connect.js') }}" defer></script></body></html>

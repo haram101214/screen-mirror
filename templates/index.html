@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block c %}
+<h1>Screen Mirror</h1><p class="sub">PC 화면을 내 폰에서 보고 조작하세요.</p>
+{% if user %}<p>{{ user }}님 로그인 중</p><a class="btn" href="/connect">화면 연결하기</a>
+<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button>로그아웃</button></form>
+{% else %}<a href="/login">로그인</a> · <a href="/register">회원가입</a>{% endif %}
+{% endblock %}

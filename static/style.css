@@ -1,0 +1,23 @@
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css");
+:root{--bg:#0b0d12;--card:#141821;--line:#232a38;--acc:#ff7a1a;--tx:#e8ecf3;--mut:#8b95a7}
+*{box-sizing:border-box}
+body{font-family:Pretendard,system-ui,sans-serif;background:radial-gradient(900px 500px at 50% -10%,#2a1a0c,var(--bg));color:var(--tx);margin:0;min-height:100vh}
+main{max-width:440px;margin:8vh auto;background:var(--card);border:1px solid var(--line);padding:28px;border-radius:16px;box-shadow:0 20px 60px #0008}
+h1{margin:0 0 8px;font-size:26px}.sub{color:var(--mut);font-size:14px}
+a{color:var(--acc);text-decoration:none}
+input,button{display:block;width:100%;padding:13px;margin:8px 0;font:inherit;font-size:16px;border-radius:10px}
+input{background:#0d1017;border:1px solid var(--line);color:var(--tx)}
+input:focus{outline:2px solid var(--acc)}
+button,.btn{background:var(--line);color:var(--tx);border:0;cursor:pointer;text-align:center;display:block;padding:13px;border-radius:10px}
+form button:not(.ghost),.primary,.btn{background:var(--acc);color:#1a0d00;font-weight:700}
+.ghost{background:none;color:var(--mut);margin-top:18px}
+.msg{background:#3a2410;color:#ffc58f;padding:10px;border-radius:8px;font-size:14px}
+.tabs{display:flex;gap:6px;margin:14px 0}.tabs button{margin:0;font-size:14px}.tabs .on{background:var(--acc);color:#1a0d00;font-weight:700}
+.codebox{text-align:center;background:#0d1017;border:1px dashed var(--acc);border-radius:12px;padding:18px;margin-top:12px}
+.codebox span{color:var(--mut);font-size:13px}.codebox b{display:block;font-size:40px;letter-spacing:6px;color:var(--acc);font-family:ui-monospace,monospace;margin:6px 0}
+.codein{text-align:center;font-size:28px;letter-spacing:4px;font-family:ui-monospace,monospace}
+video{width:100%;border-radius:10px;background:#000;margin-top:12px}
+.ctl{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}.ctl small,.kb small{color:var(--mut);font-size:12px}
+.chk{display:flex;gap:8px;align-items:center;margin:6px 0}.chk input{width:auto;margin:0}
+code{background:#0d1017;padding:1px 5px;border-radius:4px}
+#viewWrap video{touch-action:none;-webkit-user-select:none}.keys{display:flex;gap:6px}.keys button{margin:4px 0;padding:10px;font-size:13px}
