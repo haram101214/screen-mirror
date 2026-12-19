@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block c %}
+<h1>Screen Mirror</h1><p class="sub">회원가입</p>
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<input name="name" placeholder="사용자 이름" required maxlength="20" autofocus>
+<input name="email" type="email" placeholder="이메일 (인증코드를 보내드려요)" required maxlength="254" autocomplete="email">
+<input name="username" placeholder="아이디 (영문/숫자/_ 3~30자)" required minlength="3" maxlength="30" autocomplete="username">
+<input name="password" type="password" placeholder="비밀번호 (8자 이상)" required minlength="8" autocomplete="new-password">
+<input name="password2" type="password" placeholder="비밀번호 확인" required minlength="8" autocomplete="new-password">
+<button>인증코드 받기</button></form><a href="/login">이미 계정이 있어요 · 로그인</a>
+{% endblock %}

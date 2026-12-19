@@ -10,7 +10,7 @@
 <small class="sub">{{ user }} 로그인 중</small>
 <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="ghost">로그아웃</button></form>
 {% else %}
-<ol class="steps"><li>이메일로 인증코드를 받아 로그인합니다.</li><li>PC 미러링 또는 폰 미러링을 선택합니다.</li><li>코드를 보내고 입력해 연결합니다.</li></ol>
+<ol class="steps"><li>이메일 인증으로 회원가입하고 아이디/비밀번호로 로그인합니다.</li><li>PC 미러링 또는 폰 미러링을 선택합니다.</li><li>코드를 보내고 입력해 연결합니다.</li></ol>
 <a class="btn" href="/login">로그인</a><p style="text-align:center"><a href="/register">처음이신가요? 회원가입</a></p>
 {% endif %}
 {% endblock %}
