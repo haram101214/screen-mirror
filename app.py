@@ -90,7 +90,25 @@ def hash_code(email, code):
 def _ipv4(host, port):
     return socket.getaddrinfo(host, port, socket.AF_INET, socket.SOCK_STREAM)[0][4][0]
 
+def send_mail_resend(to, code, key):
+    import urllib.request
+    body = json.dumps({
+        "from": os.environ.get("MAIL_FROM", "Screen Mirror <onboarding@resend.dev>"),
+        "to": [to],
+        "subject": f"[Screen Mirror] 인증코드 {code}",
+        "text": f"인증코드: {code}\n\n10분 안에 입력해 주세요. 본인이 요청하지 않았다면 무시하세요.",
+    }).encode()
+    req = urllib.request.Request("https://api.resend.com/emails", data=body, method="POST", headers={
+        "Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "screen-mirror/1.0"})
+    try:
+        urllib.request.urlopen(req, timeout=15).read()
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"resend {e.code}: {e.read().decode()[:300]}")
+
 def send_mail(to, code):
+    key = os.environ.get("RESEND_API_KEY")
+    if key:
+        return send_mail_resend(to, code, key)
     host, user, pw = os.environ.get("SMTP_HOST"), os.environ.get("SMTP_USER"), os.environ.get("SMTP_PASSWORD")
     if not (host and user and pw):
         raise RuntimeError("SMTP_HOST / SMTP_USER / SMTP_PASSWORD 환경변수가 설정되지 않았습니다.")
