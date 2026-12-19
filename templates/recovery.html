@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block c %}
+<h1>Screen Mirror</h1><p class="sub">복구 코드를 저장하세요</p>
+<p class="intro">비밀번호를 잊었을 때 이 코드가 필요합니다. <b>지금 한 번만 보여 드리며</b> 다시 볼 수 없습니다. 메모하거나 캡처해 두세요.</p>
+<p class="otp" style="font-size:1.4em;text-align:center;letter-spacing:2px;user-select:all">{{ recovery }}</p>
+<a class="btn" href="/">저장했어요 · 계속</a>
+{% endblock %}
