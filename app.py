@@ -1,4 +1,4 @@
-import os, re, hmac, hashlib, smtplib, ssl, secrets, string, time, json
+import socket, os, re, hmac, hashlib, smtplib, ssl, secrets, string, time, json
 from email.message import EmailMessage
 from datetime import datetime, timedelta
 from functools import wraps
@@ -87,6 +87,9 @@ _sent = {}
 def hash_code(email, code):
     return hmac.new(app.config["SECRET_KEY"].encode(), f"{email}:{code}".encode(), hashlib.sha256).hexdigest()
 
+def _ipv4(host, port):
+    return socket.getaddrinfo(host, port, socket.AF_INET, socket.SOCK_STREAM)[0][4][0]
+
 def send_mail(to, code):
     host, user, pw = os.environ.get("SMTP_HOST"), os.environ.get("SMTP_USER"), os.environ.get("SMTP_PASSWORD")
     if not (host and user and pw):
@@ -98,11 +101,19 @@ def send_mail(to, code):
     msg.set_content(f"인증코드: {code}\n\n10분 안에 입력해 주세요. 본인이 요청하지 않았다면 무시하세요.")
     port = int(os.environ.get("SMTP_PORT", "587"))
     ctx = ssl.create_default_context()
+    ip = _ipv4(host, port)  # Railway 컨테이너는 IPv6 아웃바운드가 막혀 IPv4로 강제 연결
     if port == 465:
-        with smtplib.SMTP_SSL(host, port, context=ctx, timeout=15) as s:
+        class S(smtplib.SMTP_SSL):
+            def _get_socket(self, h, p, t):
+                sock = socket.create_connection((ip, p), t)
+                return ctx.wrap_socket(sock, server_hostname=host)
+        with S(host, port, context=ctx, timeout=15) as s:
             s.login(user, pw); s.send_message(msg)
     else:
-        with smtplib.SMTP(host, port, timeout=15) as s:
+        class S(smtplib.SMTP):
+            def _get_socket(self, h, p, t):
+                return socket.create_connection((ip, p), t)
+        with S(host, port, timeout=15) as s:
             s.starttls(context=ctx); s.login(user, pw); s.send_message(msg)
 
 def start_auth(purpose):
