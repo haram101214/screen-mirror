@@ -1,9 +1,9 @@
-import os, secrets, string, time, json
+import os, re, hmac, hashlib, smtplib, ssl, secrets, string, time, json
+from email.message import EmailMessage
 from datetime import datetime, timedelta
 from functools import wraps
 from flask import jsonify, Flask, render_template, request, redirect, url_for, session, flash, abort
 from flask_sqlalchemy import SQLAlchemy
-from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-me")
@@ -18,8 +18,17 @@ db = SQLAlchemy(app)
 
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(30), unique=True, nullable=False)
-    password_hash = db.Column(db.String(255), nullable=False)  # 암호화(해시)된 비밀번호만 저장
+    email = db.Column(db.String(254), unique=True, nullable=False)
+
+class EmailCode(db.Model):
+    __tablename__ = "email_code"
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(254), nullable=False, index=True)
+    purpose = db.Column(db.String(10), nullable=False)  # login / register
+    code_hash = db.Column(db.String(64), nullable=False)  # 코드 자체는 저장하지 않음
+    expires_at = db.Column(db.DateTime, nullable=False)
+    attempts = db.Column(db.Integer, default=0, nullable=False)
+    used = db.Column(db.Boolean, default=False, nullable=False)
 
 class Code(db.Model):
     __tablename__ = "pair_code"
@@ -40,6 +49,11 @@ class Signal(db.Model):
     payload = db.Column(db.Text, nullable=False)
 
 with app.app_context():
+    # 비밀번호 방식의 옛 회원 테이블(email 컬럼 없음)은 요청에 따라 삭제하고 새로 만든다 (1회성)
+    from sqlalchemy import inspect as _inspect
+    _insp = _inspect(db.engine)
+    if _insp.has_table("user") and "email" not in [c["name"] for c in _insp.get_columns("user")]:
+        User.__table__.drop(db.engine)
     db.create_all()
 
 def csrf_token():
@@ -66,34 +80,97 @@ def login_required(f):
 def index():
     return render_template("index.html", user=session.get("uname"))
 
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+AUTH_TTL = 600
+_sent = {}
+
+def hash_code(email, code):
+    return hmac.new(app.config["SECRET_KEY"].encode(), f"{email}:{code}".encode(), hashlib.sha256).hexdigest()
+
+def send_mail(to, code):
+    host, user, pw = os.environ.get("SMTP_HOST"), os.environ.get("SMTP_USER"), os.environ.get("SMTP_PASSWORD")
+    if not (host and user and pw):
+        raise RuntimeError("SMTP_HOST / SMTP_USER / SMTP_PASSWORD 환경변수가 설정되지 않았습니다.")
+    msg = EmailMessage()
+    msg["Subject"] = f"[Screen Mirror] 인증코드 {code}"
+    msg["From"] = os.environ.get("SMTP_FROM", user)
+    msg["To"] = to
+    msg.set_content(f"인증코드: {code}\n\n10분 안에 입력해 주세요. 본인이 요청하지 않았다면 무시하세요.")
+    port = int(os.environ.get("SMTP_PORT", "587"))
+    ctx = ssl.create_default_context()
+    if port == 465:
+        with smtplib.SMTP_SSL(host, port, context=ctx, timeout=15) as s:
+            s.login(user, pw); s.send_message(msg)
+    else:
+        with smtplib.SMTP(host, port, timeout=15) as s:
+            s.starttls(context=ctx); s.login(user, pw); s.send_message(msg)
+
+def start_auth(purpose):
+    email = request.form.get("email", "").strip().lower()
+    if not EMAIL_RE.match(email) or len(email) > 254:
+        flash("올바른 이메일 주소를 입력해 주세요."); return None
+    exists = User.query.filter_by(email=email).first() is not None
+    if purpose == "register" and exists:
+        flash("이미 가입된 이메일입니다. 로그인해 주세요."); return None
+    if purpose == "login" and not exists:
+        flash("가입되지 않은 이메일입니다. 먼저 회원가입해 주세요."); return None
+    now = time.time()
+    if now - _sent.get(email, 0) < 30:
+        flash("30초 뒤에 다시 요청해 주세요."); return None
+    code = "".join(secrets.choice(string.digits) for _ in range(6))
+    try:
+        send_mail(email, code)
+    except Exception as e:
+        app.logger.error("mail send failed: %s", e)
+        flash("인증 메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요."); return None
+    _sent[email] = now
+    EmailCode.query.filter_by(email=email, used=False).update({"used": True})
+    db.session.add(EmailCode(email=email, purpose=purpose, code_hash=hash_code(email, code),
+                             expires_at=datetime.utcnow() + timedelta(seconds=AUTH_TTL)))
+    db.session.commit()
+    session["pending_email"] = email
+    return redirect(url_for("verify"))
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
-        u = request.form.get("username", "").strip()
-        p = request.form.get("password", "")
-        if not (3 <= len(u) <= 30) or not u.replace("_", "").isalnum():
-            flash("아이디는 3~30자, 영문/숫자/_ 만 가능합니다.")
-        elif len(p) < 8:
-            flash("비밀번호는 8자 이상이어야 합니다.")
-        elif User.query.filter_by(username=u).first():
-            flash("이미 사용 중인 아이디입니다.")
-        else:
-            db.session.add(User(username=u, password_hash=generate_password_hash(p)))
-            db.session.commit()
-            flash("가입 완료! 로그인해 주세요.")
-            return redirect(url_for("login"))
-    return render_template("register.html")
+        r = start_auth("register")
+        if r: return r
+    return render_template("auth.html", mode="register")
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        u = User.query.filter_by(username=request.form.get("username", "").strip()).first()
-        if u and check_password_hash(u.password_hash, request.form.get("password", "")):
-            session.clear()
-            session["uid"], session["uname"] = u.id, u.username
-            return redirect(url_for("connect"))
-        flash("아이디 또는 비밀번호가 틀렸습니다.")
-    return render_template("login.html")
+        r = start_auth("login")
+        if r: return r
+    return render_template("auth.html", mode="login")
+
+@app.route("/verify", methods=["GET", "POST"])
+def verify():
+    email = session.get("pending_email")
+    if not email:
+        return redirect(url_for("login"))
+    if request.method == "POST":
+        code = re.sub(r"\D", "", request.form.get("code", ""))
+        row = (EmailCode.query.filter_by(email=email, used=False)
+               .order_by(EmailCode.id.desc()).first())
+        if not row or row.expires_at < datetime.utcnow() or row.attempts >= 5:
+            flash("코드가 만료되었거나 시도 횟수를 넘었습니다. 다시 요청해 주세요.")
+            return redirect(url_for("login"))
+        row.attempts += 1
+        if not hmac.compare_digest(row.code_hash, hash_code(email, code)):
+            db.session.commit()
+            flash("인증코드가 올바르지 않습니다.")
+            return render_template("verify.html", email=email)
+        row.used = True
+        u = User.query.filter_by(email=email).first()
+        if not u:
+            u = User(email=email); db.session.add(u)
+        db.session.commit()
+        session.clear()
+        session["uid"], session["uname"] = u.id, u.email
+        return redirect(url_for("index"))
+    return render_template("verify.html", email=email)
 
 @app.route("/dashboard")
 @login_required

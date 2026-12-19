@@ -7,6 +7,7 @@ let last = 0;
 
 $("tabHost").onclick = () => { $("host").hidden=false; $("guest").hidden=true; $("tabHost").classList.add("on"); $("tabGuest").classList.remove("on"); };
 $("tabGuest").onclick = () => { $("host").hidden=true; $("guest").hidden=false; $("tabGuest").classList.add("on"); $("tabHost").classList.remove("on"); };
+if (new URLSearchParams(location.search).get("mode") === "guest") $("tabGuest").onclick();
 $("codeIn").addEventListener("input", e => {
   let v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
   e.target.value = v.length > 4 ? v.slice(0,4) + "-" + v.slice(4) : v;

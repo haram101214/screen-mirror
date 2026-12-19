@@ -21,3 +21,4 @@
 <small>한 번 탭=클릭 · 길게 누름=우클릭 · 두 손가락 위아래=스크롤 · 두 번 탭=더블클릭</small></div></div>
 <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="ghost">로그아웃</button></form>
 {% endblock %}
+{% block js %}<script src="{{ url_for('static', filename='connect.js') }}"></script>{% endblock %}
