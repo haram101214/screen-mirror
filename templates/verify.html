@@ -1,7 +1,0 @@
-{% extends "base.html" %}{% block c %}
-<h1>Screen Mirror</h1><p class="sub">인증코드 입력</p>
-<p class="intro"><b>{{ email }}</b>로 보낸 6자리 코드를 입력하세요. 10분 동안 유효합니다.</p>
-<form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
-<input class="otp" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required autocomplete="one-time-code" autofocus>
-<button>확인</button></form><a href="/login">다른 이메일로 / 코드 다시 받기</a>
-{% endblock %}

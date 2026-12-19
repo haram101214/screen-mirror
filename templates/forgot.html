@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block c %}
+<h1>Screen Mirror</h1><p class="sub">비밀번호 찾기</p>
+<p class="intro">가입할 때 받은 복구 코드로 새 비밀번호를 정합니다.</p>
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<input name="username" placeholder="아이디" required maxlength="30" autocomplete="username" autofocus>
+<input name="recovery" placeholder="복구 코드 (XXXX-XXXX-XXXX-XXXX)" required maxlength="32" autocomplete="off">
+<input name="password" type="password" placeholder="새 비밀번호 (8자 이상)" required minlength="8" maxlength="128" autocomplete="new-password">
+<input name="password2" type="password" placeholder="새 비밀번호 확인" required minlength="8" maxlength="128" autocomplete="new-password">
+<button>비밀번호 변경</button></form><a href="/login">로그인으로 돌아가기</a>
+{% endblock %}
