@@ -1,6 +1,16 @@
-{% extends "base.html" %}{% block c %}
-<h1>Screen Mirror</h1><p class="sub">PC 화면을 내 폰에서 보고 조작하세요.</p>
-{% if user %}<p>{{ user }}님 로그인 중</p><a class="btn" href="/connect">화면 연결하기</a>
-<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button>로그아웃</button></form>
-{% else %}<a href="/login">로그인</a> · <a href="/register">회원가입</a>{% endif %}
+{% extends "base.html" %}{% block mc %}wide{% endblock %}{% block c %}
+<h1>Screen Mirror</h1><p class="sub">PC 화면을 폰에서 보고 조작하세요.</p>
+<p class="intro">공유하는 쪽에서 화면 공유를 시작하면 8자리 코드가 나옵니다. 보는 쪽 기기에 그 코드를 입력하면 바로 연결됩니다. 코드는 한 번만 쓸 수 있고 5분 뒤 만료됩니다. 화면은 서버를 거치지 않고 두 기기가 직접 주고받습니다.</p>
+{% if user %}
+<p class="intro">어떤 기기를 미러링할까요?</p>
+<div class="modes">
+<a class="mode" href="/connect?mode=host"><b>PC 미러링</b><span>이 PC의 화면을 공유합니다. 코드를 만들어 폰에 입력하세요.</span></a>
+<a class="mode" href="/connect?mode=guest"><b>폰 미러링</b><span>폰에서 PC 화면을 봅니다. PC에 나온 코드를 입력하세요.</span></a>
+</div>
+<small class="sub">{{ user }} 로그인 중</small>
+<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="ghost">로그아웃</button></form>
+{% else %}
+<ol class="steps"><li>이메일로 인증코드를 받아 로그인합니다.</li><li>PC 미러링 또는 폰 미러링을 선택합니다.</li><li>코드를 보내고 입력해 연결합니다.</li></ol>
+<a class="btn" href="/login">로그인</a><p style="text-align:center"><a href="/register">처음이신가요? 회원가입</a></p>
+{% endif %}
 {% endblock %}
